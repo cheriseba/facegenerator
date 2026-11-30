@@ -2,33 +2,32 @@
 function setup() {
   //v canvas
   createCanvas(windowWidth, windowHeight);
-  //v refresh-rate nur einmal setzen
-  frameRate(REFRESH_FPS);
+  noLoop();
 }
 //#endregion
 
 //#region v globale konfiguration und textur-pools
-const REFRESH_FPS = 0.25;
+const faceSeed = Math.floor(Math.random() * 4294967296);
 
 let textureImages = [];
 let bgTextureImages = [];
 
 let elementTextureFiles = [
-  "texturen/Texturelabs_Paper_375L.jpg",
-  "texturen/Texturelabs_Paper_250L.jpg",
-  "texturen/Texturelabs_Film_183L.jpg",
-  "texturen/Texturelabs_Grunge_224L.jpg",
-  "texturen/Texturelabs_Fabric_171L.jpg",
-  "texturen/Texturelabs_Fabric_156L.jpg",
-  "texturen/Texturelabs_InkPaint_332L.jpg"
+  "texturen/optimiert/Texturelabs_Paper_375L.jpg",
+  "texturen/optimiert/Texturelabs_Paper_250L.jpg",
+  "texturen/optimiert/Texturelabs_Film_183L.jpg",
+  "texturen/optimiert/Texturelabs_Grunge_224L.jpg",
+  "texturen/optimiert/Texturelabs_Fabric_171L.jpg",
+  "texturen/optimiert/Texturelabs_Fabric_156L.jpg",
+  "texturen/optimiert/Texturelabs_InkPaint_332L.jpg"
 ];
 
 let bgTextureFiles = [
-  "texturen/BG/Texturelabs_InkPaint_394L.jpg",
-  "texturen/BG/Texturelabs_Grunge_335L.jpg",
-  "texturen/BG/Texturelabs_Concrete_206L.jpg",
-  "texturen/Texturelabs_Grunge_261L.jpg",
-  "texturen/Texturelabs_Paper_336L.jpg"
+  "texturen/optimiert/Texturelabs_InkPaint_394L.jpg",
+  "texturen/optimiert/Texturelabs_Grunge_335L.jpg",
+  "texturen/optimiert/Texturelabs_Concrete_206L.jpg",
+  "texturen/optimiert/Texturelabs_Grunge_261L.jpg",
+  "texturen/optimiert/Texturelabs_Paper_336L.jpg"
 ];
 //#endregion
 
@@ -40,10 +39,10 @@ function preload() {
       elementTextureFiles[i],
       (img) => {
         if (img && img.width > 1 && img.height > 1) {
-          textureImages.push(img);
+          textureImages[i] = img;
         }
       },
-      () => {}
+      () => console.error(`Textur konnte nicht geladen werden: ${elementTextureFiles[i]}`)
     );
   }
 
@@ -52,16 +51,17 @@ function preload() {
       bgTextureFiles[i],
       (img) => {
         if (img && img.width > 1 && img.height > 1) {
-          bgTextureImages.push(img);
+          bgTextureImages[i] = img;
         }
       },
-      () => {}
+      () => console.error(`Textur konnte nicht geladen werden: ${bgTextureFiles[i]}`)
     );
   }
 }
 //#endregion
 
 function draw() {
+  randomSeed(faceSeed);
   //#region v draw frame
   //#region v variablen und parameter je frame
   //////////////////////////////////////////////////////
@@ -468,8 +468,8 @@ function draw() {
   noStroke();
   
   //v hintergrund textur praesenter
-  if (bgTextureImages.length > 0) {
-    const bgTexture = random(bgTextureImages);
+  const bgTexture = pickTexture(bgTextureImages);
+  if (bgTexture) {
     push();
     blendMode(SOFT_LIGHT);
     tint(255, random(95, 155));
